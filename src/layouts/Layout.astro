@@ -1,0 +1,78 @@
+---
+import "../styles/global.css";
+import { Image } from "astro:assets";
+import logo from "../assets/wickersham-consulting-logo.png";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Wickersham Consulting | Practical tech for the work you actually do",
+  description = "Chris Wickersham builds websites, runs networks, and quietly makes technology work for non-profits, small businesses, and homes.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="h-full scroll-pt-28">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body class="min-h-full bg-paper text-ink antialiased">
+    <header class="sticky top-0 z-40 overflow-x-hidden bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
+      <div class="relative mx-auto max-w-5xl">
+        <div
+          class="pointer-events-none absolute top-[68px] left-[219px] right-[calc(50%_-_50vw)] h-[7px] [filter:drop-shadow(0_2px_3px_rgba(0,0,0,0.35))_drop-shadow(0_4px_6px_rgba(0,0,0,0.18))] sm:top-[88px] sm:left-[297px] sm:h-[10px]"
+          aria-hidden="true"
+        >
+          <div
+            class="h-full w-full bg-[#ff0614] [mask-image:linear-gradient(to_right,transparent_0,black_18px)] sm:[mask-image:linear-gradient(to_right,transparent_0,black_24px)]"
+          ></div>
+        </div>
+        <div
+          class="flex flex-col items-start gap-3 px-6 pt-5 pb-5 sm:flex-row sm:items-end sm:justify-between"
+        >
+          <a href="/" class="block" aria-label="Wickersham Consulting home">
+            <Image
+              src={logo}
+              alt="Wickersham Consulting"
+              class="h-20 w-auto sm:h-28"
+              loading="eager"
+            />
+          </a>
+          <nav class="flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium text-ink-muted">
+            <a href="/" class="hover:text-flame">Home</a>
+            <a href="/#services" class="hover:text-flame">What I Do</a>
+            <a href="/#about" class="hover:text-flame">About</a>
+            <a href="/#contact" class="hover:text-flame">Contact</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-24 border-t border-rule bg-paper-dim">
+      <div
+        class="mx-auto flex max-w-5xl flex-col gap-2 px-6 py-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between"
+      >
+        <p>&copy; {new Date().getFullYear()} Wickersham Consulting</p>
+        <a
+          href="mailto:chris@wickershamconsulting.com"
+          class="hover:text-flame"
+        >chris@wickershamconsulting.com</a>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fcfaf4;
+  --color-paper-dim: #f6f1e3;
+  --color-rule: #e8e2d3;
+  --color-ink: #1f1b1b;
+  --color-ink-muted: #57544f;
+  --color-gold: #f2c840;
+  --color-gold-deep: #d9a91f;
+  --color-flame: #dc2828;
+  --color-flame-deep: #a8201d;
+}
