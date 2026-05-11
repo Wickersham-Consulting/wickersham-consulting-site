@@ -1,6 +1,8 @@
 ---
 import Layout from "../layouts/Layout.astro";
 
+const FORM_ENDPOINT = import.meta.env.PUBLIC_CONTACT_FORM_ENDPOINT;
+
 const services = [
   {
     title: "Websites & web hosting",
@@ -110,18 +112,160 @@ const services = [
     <div class="mx-auto max-w-3xl px-6 py-20">
       <h2 class="text-3xl font-bold tracking-tight text-ink">Get in touch</h2>
       <p class="mt-4 text-ink-muted">
-        The best way to reach me is email. Tell me what you're trying to do,
-        what's already in place, and roughly when you'd like it sorted out.
-        I'll get back to you within a few days.
+        Tell me what you're trying to do, what's already in place, and roughly
+        when you'd like it sorted out. I'll get back to you within a few days.
       </p>
-      <div class="mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-        <a
+
+      <form
+        id="contact-form"
+        class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2"
+        novalidate
+      >
+        <label class="block text-sm font-medium text-ink sm:col-span-1">
+          Name
+          <input
+            type="text"
+            name="name"
+            required
+            autocomplete="name"
+            maxlength="200"
+            class="mt-1 block w-full rounded-md border border-rule bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/30"
+          />
+        </label>
+
+        <label class="block text-sm font-medium text-ink sm:col-span-1">
+          Email
+          <input
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            maxlength="200"
+            class="mt-1 block w-full rounded-md border border-rule bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/30"
+          />
+        </label>
+
+        <label class="block text-sm font-medium text-ink sm:col-span-2">
+          Phone <span class="font-normal text-ink-muted">(optional)</span>
+          <input
+            type="tel"
+            name="phone"
+            autocomplete="tel"
+            maxlength="60"
+            class="mt-1 block w-full rounded-md border border-rule bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/30"
+          />
+        </label>
+
+        <label class="block text-sm font-medium text-ink sm:col-span-2">
+          What can I help with?
+          <textarea
+            name="message"
+            required
+            rows="6"
+            maxlength="5000"
+            class="mt-1 block w-full rounded-md border border-rule bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 focus:border-flame focus:outline-none focus:ring-2 focus:ring-flame/30"
+          ></textarea>
+        </label>
+
+        <input
+          type="text"
+          name="website"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+          class="absolute -left-[10000px] h-0 w-0"
+        />
+
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <button
+            type="submit"
+            class="inline-flex items-center rounded-md bg-ink px-5 py-2.5 text-sm font-semibold text-paper shadow-sm transition hover:bg-flame disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span data-label-idle>Send</span>
+            <span data-label-busy class="hidden">Sending&hellip;</span>
+          </button>
+          <p
+            id="form-status"
+            class="hidden text-sm"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </div>
+      </form>
+
+      <p class="mt-10 text-sm text-ink-muted">
+        Prefer plain email? <a
           href="mailto:chris@wickershamconsulting.com"
-          class="text-2xl font-semibold text-ink hover:text-flame"
+          class="font-medium text-ink hover:text-flame"
+          >chris@wickershamconsulting.com</a
         >
-          chris@wickershamconsulting.com
-        </a>
-      </div>
+      </p>
     </div>
   </section>
+
+  <script is:inline define:vars={{ FORM_ENDPOINT }}>
+    const form = document.getElementById("contact-form");
+    const status = document.getElementById("form-status");
+    const button = form.querySelector("button[type='submit']");
+    const idleLabel = button.querySelector("[data-label-idle]");
+    const busyLabel = button.querySelector("[data-label-busy]");
+
+    const setStatus = (kind, text) => {
+      status.textContent = text;
+      status.className =
+        "text-sm " +
+        (kind === "ok"
+          ? "text-ink"
+          : kind === "error"
+            ? "text-flame"
+            : "hidden");
+    };
+
+    const setBusy = (busy) => {
+      button.disabled = busy;
+      idleLabel.classList.toggle("hidden", busy);
+      busyLabel.classList.toggle("hidden", !busy);
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setStatus("hidden", "");
+
+      if (!FORM_ENDPOINT) {
+        setStatus(
+          "error",
+          "Form endpoint isn't configured. Email me directly for now.",
+        );
+        return;
+      }
+
+      const data = Object.fromEntries(new FormData(form));
+
+      setBusy(true);
+      try {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setStatus(
+            "error",
+            payload.error || "Something went wrong. Please try again.",
+          );
+          return;
+        }
+        form.reset();
+        setStatus("ok", "Thanks — I'll get back to you within a few days.");
+      } catch (err) {
+        setStatus(
+          "error",
+          "Couldn't reach the server. Please try again or email directly.",
+        );
+      } finally {
+        setBusy(false);
+      }
+    });
+  </script>
 </Layout>

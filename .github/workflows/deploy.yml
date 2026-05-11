@@ -29,6 +29,8 @@ jobs:
         run: npm ci
 
       - name: build site
+        env:
+          PUBLIC_CONTACT_FORM_ENDPOINT: ${{ vars.CONTACT_FORM_ENDPOINT }}
         run: npm run build
 
       - uses: aws-actions/configure-aws-credentials@v4
